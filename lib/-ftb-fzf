@@ -32,6 +32,22 @@ local ret=0
 -ftb-zstyle -a fzf-bindings tmp && binds+=,${(j:,:)tmp}
 -ftb-zstyle -a fzf-flags fzf_flags
 -ftb-zstyle -s fzf-preview fzf_preview
+
+# Drop the preview when every group in the list comes from a tag listed in
+# fzf-preview-disabled-tags. Completion functions that don't use _arguments
+# (_describe, bashcompinit, cobra, ...) leave the argument field of the
+# context empty, so tags are a more reliable way to say "no preview for
+# options/subcommands" than ':fzf-tab:complete:*:options'.
+local -a preview_disabled_tags
+if [[ -n $fzf_preview ]] && (( $#_ftb_tags )) \
+  && -ftb-zstyle -a fzf-preview-disabled-tags preview_disabled_tags \
+  && (( $#preview_disabled_tags )); then
+  local preview_tag skip_preview=1
+  for preview_tag in ${(k)_ftb_tags}; do
+    [[ $preview_tag == (${(j:|:)~preview_disabled_tags}) ]] || { skip_preview=0; break }
+  done
+  (( skip_preview )) && fzf_preview=
+fi
 -ftb-zstyle -a switch-group switch_group || switch_group=(F1 F2)
 -ftb-zstyle -s fzf-pad fzf_pad || fzf_pad=2
 -ftb-zstyle -s fzf-min-height fzf_min_height || fzf_min_height=0

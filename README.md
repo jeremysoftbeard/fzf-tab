@@ -125,6 +125,30 @@ zstyle ':fzf-tab:*' use-fzf-default-opts yes
 zstyle ':fzf-tab:*' switch-group '<' '>'
 ```
 
+### Turning off previews for options and subcommands
+
+The fzf-tab context is `:fzf-tab:complete:<command>:<argument>`, and the last
+field comes from `_arguments` (`options`, `argument-1`, `argument-rest`, ...).
+Many completion functions never fill it in: anything written with `_describe`
+(cobra-generated scripts and similar), and anything loaded through
+`bashcompinit`, leaves it empty. So a style such as
+`zstyle ':fzf-tab:complete:*:options' fzf-preview` never matches them, and
+`argument-rest` is shared by `ls`/`vim` file completion and `tmux` subcommands.
+
+Use `fzf-preview-disabled-tags` to turn the preview off by completion tag
+instead. The preview is dropped only when every group in the list comes from a
+listed tag; `untagged` stands for completions added without any tag (as
+`bashcompinit` does). Patterns are allowed.
+
+```zsh
+zstyle ':fzf-tab:complete:*' fzf-preview-disabled-tags \
+  options values untagged subcommands commands 'argument-*'
+# keep previews for one command anyway
+zstyle ':fzf-tab:complete:kill:*' fzf-preview-disabled-tags
+```
+
+To find a tag, press `Ctrl-x h` (`_complete_help`) after the command.
+
 ## Tmux
 
 If you're using tmux >= 3.2, we provide a script `ftb-tmux-popup` to make full use of it's "popup" feature.
