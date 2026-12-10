@@ -50,6 +50,9 @@ builtin unalias -m '[^+]*'
   # keep order of group description
   [[ -n $expl ]] && _ftb_groups+=$expl
 
+  # remember which tags produced matches, used by the fzf-preview-disabled-tags style
+  _ftb_tags[${curtag:-untagged}]=1
+
   # store these values in _ftb_compcap
   local -a _ftb_compcap_keys=(apre hpre PREFIX SUFFIX IPREFIX ISUFFIX)
   local key expanded __tmp_value=$'<\0>' # placeholder
@@ -133,6 +136,7 @@ builtin unalias -m '[^+]*'
 
 -ftb-complete() {
   local -Ua _ftb_groups
+  local -A _ftb_tags
   local choice choices _ftb_curcontext continuous_trigger print_query accept_line bs=$'\2' nul=$'\0'
   local ret=0
 
